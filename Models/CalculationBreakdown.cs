@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Globalization;
 using System.Text;
 
@@ -5,11 +6,11 @@ namespace ParkingCostCalculator;
 
 public sealed class CalculationBreakdown
 {
-    internal CalculationBreakdown(DateTimeOffset entry, DateTimeOffset exit, IEnumerable<BreakdownEntry> entries)
+    internal CalculationBreakdown(DateTimeOffset entry, DateTimeOffset exit, ImmutableList<BreakdownEntry> entries)
     {
         Entry = entry;
         Exit = exit;
-        Entries = entries.ToList().AsReadOnly();
+        Entries = entries;
         Total = Entries.Sum(e => e.Amount);
     }
 
@@ -24,20 +25,24 @@ public sealed class CalculationBreakdown
         report.AppendLine($"Parking from {Stamp(Entry)} to {Stamp(Exit)} UTC");
         foreach (var entry in Entries)
         {
-            if (entry is SegmentCharge charge)
+            if (entry.IsCharge)
             {
-                var window = charge.Segment.Window;
+                var window = entry.Segment.Window;
                 var minutes = (window.Increment.Ticks / (decimal)TimeSpan.TicksPerMinute)
                     .ToString("G", CultureInfo.InvariantCulture);
-                report.Append($"{Range(charge.Segment)}  {charge.Increments} × {Money(window.PricePerIncrement)} per {minutes} min");
+                report.Append($"{Range(entry.Segment)}  {entry.Increments} × {Money(window.PricePerIncrement)} per {minutes} min");
             }
-            else if (entry is Adjustment adjustment)
+            else
             {
-                report.Append(adjustment.Reason);
-                if (adjustment.Segment is { } segment)
+                report.Append(entry.Reason);
+                if (entry.Segment is { } segment)
+                {
                     report.Append($" for {Range(segment)}");
-                else if (adjustment.Day is { } day)
+                }
+                else if (entry.Day is { } day)
+                {
                     report.Append($" for {day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}");
+                }
             }
             report.AppendLine($"  {Money(entry.Amount)}");
         }

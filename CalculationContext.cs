@@ -1,29 +1,28 @@
+using System.Collections.Immutable;
+
 namespace ParkingCostCalculator;
 
-public sealed class CalculationContext
+public sealed record CalculationContext
 {
-    private readonly List<BreakdownEntry> _entries = [];
-
     internal CalculationContext(DateTimeOffset entry, DateTimeOffset exit, TariffSettings settings)
     {
         Entry = entry;
         Exit = exit;
         Settings = settings;
-        Entries = _entries.AsReadOnly();
     }
 
     public DateTimeOffset Entry { get; }
     public DateTimeOffset Exit { get; }
     public TariffSettings Settings { get; }
-    public IReadOnlyList<BreakdownEntry> Entries { get; }
+    public ImmutableList<BreakdownEntry> Entries { get; private init; } = [];
     public decimal Total => Entries.Sum(e => e.Amount);
-    public bool IsComplete { get; private set; }
+    public bool IsComplete { get; private init; }
 
-    public void Charge(ParkingSegment segment, long increments) =>
-        _entries.Add(new SegmentCharge(segment, increments));
+    public CalculationContext Charge(ParkingSegment segment, long increments) =>
+        this with { Entries = Entries.Add(BreakdownEntry.Charge(segment, increments)) };
 
-    public void Adjust(string reason, decimal amount, DateOnly? day = null, ParkingSegment? segment = null) =>
-        _entries.Add(new Adjustment(reason, amount, day, segment));
+    public CalculationContext Adjust(string reason, decimal amount, DateOnly? day = null, ParkingSegment? segment = null) =>
+        this with { Entries = Entries.Add(BreakdownEntry.Adjustment(reason, amount, day, segment)) };
 
-    public void Complete() => IsComplete = true;
+    public CalculationContext Complete() => this with { IsComplete = true };
 }

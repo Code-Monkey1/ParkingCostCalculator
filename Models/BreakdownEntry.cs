@@ -1,9 +1,33 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace ParkingCostCalculator;
 
-public abstract record BreakdownEntry(decimal Amount, DateOnly? Day);
+public sealed record BreakdownEntry
+{
+    private BreakdownEntry(string reason, decimal amount, DateOnly? day, ParkingSegment? segment, long increments)
+    {
+        Reason = reason;
+        Amount = amount;
+        Segment = segment;
+        Day = segment is null ? day : DateOnly.FromDateTime(segment.Start.UtcDateTime);
+        Increments = increments;
+    }
 
-public sealed record SegmentCharge(ParkingSegment Segment, long Increments)
-    : BreakdownEntry(Increments * Segment.Window.PricePerIncrement, DateOnly.FromDateTime(Segment.Start.UtcDateTime));
+    public string Reason { get; }
+    public decimal Amount { get; }
+    public DateOnly? Day { get; }
+    public ParkingSegment? Segment { get; }
+    public long Increments { get; }
 
-public sealed record Adjustment(string Reason, decimal Amount, DateOnly? Day, ParkingSegment? Segment)
-    : BreakdownEntry(Amount, Day);
+    [MemberNotNullWhen(true, nameof(Segment))]
+    public bool IsCharge => Segment is not null && Increments > 0;
+
+    public static BreakdownEntry Charge(ParkingSegment segment, long increments)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(increments);
+        return new("Standard rate", increments * segment.Window.PricePerIncrement, null, segment, increments);
+    }
+
+    public static BreakdownEntry Adjustment(string reason, decimal amount, DateOnly? day, ParkingSegment? segment) =>
+        new(reason, amount, day, segment, 0);
+}

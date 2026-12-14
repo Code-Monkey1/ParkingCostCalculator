@@ -28,7 +28,8 @@ public sealed class Calculator
 
         foreach (var rule in _rules)
         {
-            rule.Apply(context);
+            context = rule.Apply(context);
+
             if (context.IsComplete)
             {
                 break;

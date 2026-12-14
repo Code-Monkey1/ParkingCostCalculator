@@ -18,11 +18,11 @@ public class BreakdownTests
     {
         var entries = Price(At(7, 45), At(19, 15)).Breakdown.Entries;
         entries.Select(e => e.Amount).Should().Equal(2m, 60m, 4m, -42m, -4m);
-        var charges = entries.OfType<SegmentCharge>().ToArray();
+        var charges = entries.Where(e => e.IsCharge).ToArray();
         charges.Select(c => c.Increments).Should().Equal(1L, 20L, 2L);
-        charges[1].Segment.Start.Should().Be(At(8));
-        charges[1].Segment.End.Should().Be(At(18));
-        entries.OfType<Adjustment>().Select(a => a.Reason).Should().Equal("Window cap", "Daily cap");
+        charges[1].Segment!.Start.Should().Be(At(8));
+        charges[1].Segment!.End.Should().Be(At(18));
+        entries.Where(e => !e.IsCharge).Select(a => a.Reason).Should().Equal("Window cap", "Daily cap");
     }
 
     [Fact]
@@ -40,7 +40,7 @@ public class BreakdownTests
     public void Free_stay_has_only_a_grace_period_explanation()
     {
         var entries = Price(At(7, 55), At(8, 5)).Breakdown.Entries;
-        Assert.IsType<Adjustment>(Assert.Single(entries)).Reason.Should().Be("Grace period");
+        Assert.Single(entries).Reason.Should().Be("Grace period");
     }
 
     [Fact]
@@ -49,11 +49,37 @@ public class BreakdownTests
         var calculator = new Calculator(TariffSettings.Default,
             [new Fee("First"), new Fee("Second"), new GracePeriodRule(), new Fee("Skipped")]);
         var entries = calculator.Calculate(At(12), At(12, 1)).Breakdown.Entries;
-        entries.OfType<Adjustment>().Select(e => e.Reason).Should().Equal("First", "Second", "Grace period");
+        entries.Select(e => e.Reason).Should().Equal("First", "Second", "Grace period");
+    }
+
+    [Fact]
+    public void Each_rule_preserves_the_previous_context()
+    {
+        var before = new Capture();
+        var after = new Capture();
+        var calculator = new Calculator(TariffSettings.Default,
+            [before, new StandardRateRule(), after, new WindowCapRule()]);
+
+        var result = calculator.Calculate(At(9), At(17));
+
+        before.Snapshot.Entries.Should().BeEmpty();
+        after.Snapshot.Total.Should().Be(48m);
+        result.Total.Should().Be(18m);
+    }
+
+    private sealed class Capture : IParkingRule
+    {
+        public CalculationContext Snapshot { get; private set; } = null!;
+
+        public CalculationContext Apply(CalculationContext context)
+        {
+            Snapshot = context;
+            return context;
+        }
     }
 
     private sealed class Fee(string name) : IParkingRule
     {
-        public void Apply(CalculationContext context) => context.Adjust(name, 1m);
+        public CalculationContext Apply(CalculationContext context) => context.Adjust(name, 1m);
     }
 }

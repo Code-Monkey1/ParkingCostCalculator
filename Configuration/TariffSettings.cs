@@ -27,7 +27,9 @@ public sealed class TariffSettings
         {
             ArgumentNullException.ThrowIfNull(window);
             if (window.Start != nextStart || window.End <= window.Start)
+            {
                 throw new ArgumentException("Windows must be consecutive and have positive duration.", nameof(windows));
+            }
 
             ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(window.Increment, TimeSpan.Zero);
             ArgumentOutOfRangeException.ThrowIfNegative(window.PricePerIncrement);
@@ -36,13 +38,17 @@ public sealed class TariffSettings
         }
 
         if (nextStart != TimeSpan.FromDays(1))
+        {
             throw new ArgumentException("Windows must cover the full UTC day.", nameof(windows));
+        }
 
         if (earlyBird is not null)
         {
             if (earlyBird.EntryStart < TimeSpan.Zero || earlyBird.EntryStart >= earlyBird.EntryEnd ||
                 earlyBird.EntryEnd > earlyBird.LatestExit || earlyBird.LatestExit > TimeSpan.FromDays(1))
+            {
                 throw new ArgumentException("Invalid early bird entry or exit times.", nameof(earlyBird));
+            }
 
             ArgumentOutOfRangeException.ThrowIfNegative(earlyBird.MaximumCharge);
         }

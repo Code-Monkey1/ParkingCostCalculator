@@ -2,5 +2,5 @@ namespace ParkingCostCalculator;
 
 public interface IParkingRule
 {
-    void Apply(CalculationContext context);
+    CalculationContext Apply(CalculationContext context);
 }

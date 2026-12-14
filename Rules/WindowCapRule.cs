@@ -2,13 +2,17 @@ namespace ParkingCostCalculator;
 
 public sealed class WindowCapRule : IParkingRule
 {
-    public void Apply(CalculationContext context)
+    public CalculationContext Apply(CalculationContext context)
     {
-        foreach (var charge in context.Entries.OfType<SegmentCharge>().ToArray())
+        foreach (var charge in context.Entries.Where(e => e.IsCharge))
         {
-            var cap = charge.Segment.Window.MaximumCharge;
+            var cap = charge.Segment!.Window.MaximumCharge;
             if (charge.Amount > cap)
-                context.Adjust("Window cap", cap - charge.Amount, charge.Day, charge.Segment);
+            {
+                context = context.Adjust("Window cap", cap - charge.Amount, segment: charge.Segment);
+            }
         }
+
+        return context;
     }
 }

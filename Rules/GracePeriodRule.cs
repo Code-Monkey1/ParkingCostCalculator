@@ -2,12 +2,13 @@ namespace ParkingCostCalculator;
 
 public sealed class GracePeriodRule : IParkingRule
 {
-    public void Apply(CalculationContext context)
+    public CalculationContext Apply(CalculationContext context)
     {
         if (context.Exit - context.Entry <= context.Settings.GracePeriod)
         {
-            context.Adjust("Grace period", -context.Total);
-            context.Complete();
+            return context.Adjust("Grace period", -context.Total).Complete();
         }
+
+        return context;
     }
 }

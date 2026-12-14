@@ -2,7 +2,7 @@ namespace ParkingCostCalculator;
 
 public sealed class DailyCapRule : IParkingRule
 {
-    public void Apply(CalculationContext context)
+    public CalculationContext Apply(CalculationContext context)
     {
         var cap = context.Settings.DailyMaximum;
         var days = context.Entries.Where(e => e.Day.HasValue).GroupBy(e => e.Day);
@@ -10,7 +10,11 @@ public sealed class DailyCapRule : IParkingRule
         {
             decimal subtotal = day.Sum(e => e.Amount);
             if (subtotal > cap)
-                context.Adjust("Daily cap", cap - subtotal, day.Key);
+            {
+                context = context.Adjust("Daily cap", cap - subtotal, day.Key);
+            }
         }
+
+        return context;
     }
 }
