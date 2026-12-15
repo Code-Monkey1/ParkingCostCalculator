@@ -25,23 +25,23 @@ public sealed class Calculation
         report.AppendLine($"Parking from {Stamp(Entry)} to {Stamp(Exit)} UTC");
         foreach (var entry in Entries)
         {
-            if (entry.IsCharge)
+            if (entry is ChargeEntry charge)
             {
-                var window = entry.Segment.Window;
+                var window = charge.Segment.Window;
                 var minutes = (window.Increment.Ticks / (decimal)TimeSpan.TicksPerMinute)
                     .ToString("G", CultureInfo.InvariantCulture);
-                report.Append($"{Range(entry.Segment)}  {entry.Increments} × {Money(window.PricePerIncrement)} per {minutes} min");
+                report.Append($"{Range(charge.Segment)}  {charge.Increments} × {Money(window.PricePerIncrement)} per {minutes} min");
             }
             else
             {
                 report.Append(entry.Reason);
-                if (entry.Segment is { } segment)
+                if (entry is SegmentAdjustmentEntry segmentAdjustment)
                 {
-                    report.Append($" for {Range(segment)}");
+                    report.Append($" for {Range(segmentAdjustment.Segment)}");
                 }
-                else if (entry.Day is { } day)
+                else if (entry is DailyAdjustmentEntry dailyAdjustment)
                 {
-                    report.Append($" for {day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}");
+                    report.Append($" for {dailyAdjustment.Day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}");
                 }
             }
             report.AppendLine($"  {Money(entry.Amount)}");

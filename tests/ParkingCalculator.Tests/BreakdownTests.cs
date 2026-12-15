@@ -7,11 +7,18 @@ public class BreakdownTests
     {
         var entries = Price(At("07:45"), At("19:15")).Entries;
         entries.Select(e => e.Amount).Should().Equal(2m, 60m, 4m, -42m, -4m);
-        var charges = entries.Where(e => e.IsCharge).ToArray();
+        var charges = entries.OfType<ChargeEntry>().ToArray();
         charges.Select(c => c.Increments).Should().Equal(1L, 20L, 2L);
-        charges[1].Segment!.Start.Should().Be(At("08:00"));
-        charges[1].Segment!.End.Should().Be(At("18:00"));
-        entries.Where(e => !e.IsCharge).Select(a => a.Reason).Should().Equal("Window cap", "Daily cap");
+        charges[1].Segment.Start.Should().Be(At("08:00"));
+        charges[1].Segment.End.Should().Be(At("18:00"));
+
+        var windowCap = Assert.IsType<SegmentAdjustmentEntry>(entries[3]);
+        windowCap.Reason.Should().Be("Window cap");
+        windowCap.Segment.Should().Be(charges[1].Segment);
+
+        var dailyCap = Assert.IsType<DailyAdjustmentEntry>(entries[4]);
+        dailyCap.Reason.Should().Be("Daily cap");
+        dailyCap.Day.Should().Be(charges[1].Day);
     }
 
     [Fact]

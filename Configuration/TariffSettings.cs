@@ -8,9 +8,9 @@ public sealed class TariffSettings
             new TariffWindow(TimeSpan.FromHours(8), TimeSpan.FromHours(18), TimeSpan.FromMinutes(30), 3m, 18m),
             new TariffWindow(TimeSpan.FromHours(18), TimeSpan.FromDays(1), TimeSpan.FromHours(1), 2m, 6m)
         ],
-        TimeSpan.FromMinutes(15), // grace period
-        20m, // daily max price
-        new(TimeSpan.FromHours(8), TimeSpan.FromHours(9), TimeSpan.FromHours(18), 14m));
+        gracePeriod: TimeSpan.FromMinutes(15),
+        dailyMaximum: 20m,
+        new EarlyBirdSettings(TimeSpan.FromHours(8), TimeSpan.FromHours(9), TimeSpan.FromHours(18), MaximumCharge: 14m));
 
     public IReadOnlyList<TariffWindow> Windows { get; }
     public TimeSpan GracePeriod { get; }
