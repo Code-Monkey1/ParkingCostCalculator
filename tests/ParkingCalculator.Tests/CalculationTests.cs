@@ -20,7 +20,7 @@ internal static class Fixture
         new(Hours(start), Hours(end), TimeSpan.FromMinutes(20), 1.25m, 5m);
 
     public static Calculation Price(DateTimeOffset entry, DateTimeOffset exit) =>
-        new Calculator(TariffSettings.Default).Calculate(entry, exit);
+        new Calculator(TariffSettings.Default, Calculator.DefaultRules).Calculate(entry, exit);
 }
 
 public class CalculationTests
@@ -71,7 +71,7 @@ public class CalculationTests
     public void Single_window_cap_resets_at_utc_midnight()
     {
         var settings = new TariffSettings([Window(0, 24)], TimeSpan.Zero, 20m);
-        var result = new Calculator(settings).Calculate(At("22:00"), At("02:00").AddDays(1));
+        var result = new Calculator(settings, Calculator.DefaultRules).Calculate(At("22:00"), At("02:00").AddDays(1));
 
         result.Entries.Select(e => e.Amount).Should().Equal(7.50m, 7.50m, -2.50m, -2.50m);
         result.Total.Should().Be(10m);
@@ -86,7 +86,7 @@ public class CalculationTests
     {
         var settings = new TariffSettings([Window(0, 10), Window(10, 24)], TimeSpan.Zero,
             7m, new EarlyBirdSettings(Hours(6), Hours(7), Hours(9), 2m));
-        var calculator = new Calculator(settings);
+        var calculator = new Calculator(settings, Calculator.DefaultRules);
         calculator.Calculate(At("06:00"), At("09:00")).Total.Should().Be(2);
         calculator.Calculate(At("09:59"), At("10:01")).Total.Should().Be(2.50m);
         calculator.Calculate(At("09:00"), At("09:21")).Total.Should().Be(2.50m);
@@ -98,6 +98,6 @@ public class CalculationTests
     public void Offer_can_be_disabled()
     {
         var settings = new TariffSettings(TariffSettings.Default.Windows, TimeSpan.Zero, 20, null);
-        new Calculator(settings).Calculate(At("08:00"), At("17:00")).Total.Should().Be(18);
+        new Calculator(settings, Calculator.DefaultRules).Calculate(At("08:00"), At("17:00")).Total.Should().Be(18);
     }
 }

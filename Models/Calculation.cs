@@ -49,7 +49,7 @@ public sealed class Calculation
         return report.Append($"Total  {Money(Total)}").ToString();
     }
 
-    private static string Range(ParkingSegment segment) => $"{Stamp(segment.Start)} – {Stamp(segment.End)}";
+    private static string Range(ParkingSegment segment) => $"[{Stamp(segment.Start)} – {Stamp(segment.End)}]";
     private static string Stamp(DateTimeOffset time) =>
         time.ToString("yyyy-MM-dd HH:mm:ss.FFFFFFF", CultureInfo.InvariantCulture);
     private static string Money(decimal amount) =>

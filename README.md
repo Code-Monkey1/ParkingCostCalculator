@@ -7,11 +7,11 @@ dotnet run --project ParkingCostCalculator.csproj
 dotnet test --solution ParkingCostCalculator.slnx
 ```
 
-The example prints a breakdown for 08:30–17:00 UTC. The $51 charge falls to $18 under the window cap and then to $14 under the early-bird offer.
+The demo prints the expected total and calculated breakdown for all six stays in the problem definition, including the stay that crosses midnight.
 
 ## Design
 
-Create a `Calculator` with `TariffSettings.Default` or supply custom settings. The settings constructor validates that the windows cover a full UTC day without gaps or overlaps. Omit the early-bird settings to disable the offer.
+Create a `Calculator` with `TariffSettings.Default` and `Calculator.DefaultRules` or supply custom settings. The settings constructor validates that the windows cover a full UTC day without gaps or overlaps. Omit the early-bird settings to disable the offer.
 
 `Calculate` accepts two `DateTimeOffset` values or two Unix timestamps in seconds. It returns a `Calculation` with a `Total` and itemized `Entries`.
 

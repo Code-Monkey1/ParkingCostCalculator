@@ -4,11 +4,7 @@ public sealed class Calculator
 {
     private readonly TariffSettings _settings;
     private readonly IParkingRule[] _rules;
-
-    public Calculator(TariffSettings settings) : this(settings,
-        [new GracePeriodRule(), new StandardRateRule(), new WindowCapRule(), new DailyCapRule(), new EarlyBirdRule()])
-    {
-    }
+    public static IParkingRule[] DefaultRules => [new GracePeriodRule(), new StandardRateRule(), new WindowCapRule(), new DailyCapRule(), new EarlyBirdRule()];
 
     public Calculator(TariffSettings settings, IEnumerable<IParkingRule> rules)
     {
