@@ -24,14 +24,11 @@ public sealed class Calculator
 
     public CalculationBreakdown Calculate(DateTimeOffset entry, DateTimeOffset exit)
     {
-        if (exit < entry)
-        {
-            throw new ArgumentException("Exit cannot precede entry.", nameof(exit));
-        }
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(entry, exit);
 
-        var context = new CalculationContext(entry.ToUniversalTime(), exit.ToUniversalTime(), _settings);
+        CalculationContext context = new(entry.ToUniversalTime(), exit.ToUniversalTime(), _settings);
 
-        foreach (var rule in _rules)
+        foreach (IParkingRule rule in _rules) // Apply the rules in the order they were set at construction
         {
             context = rule.Apply(context);
 
