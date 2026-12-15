@@ -2,13 +2,14 @@ namespace ParkingCostCalculator;
 
 public sealed class TariffSettings
 {
-    public static TariffSettings Default { get; } = new(
+    public static TariffSettings Default { get; } = new TariffSettings(
         [
-            new(TimeSpan.Zero, TimeSpan.FromHours(8), TimeSpan.FromHours(1), 2m, 6m),
-            new(TimeSpan.FromHours(8), TimeSpan.FromHours(18), TimeSpan.FromMinutes(30), 3m, 18m),
-            new(TimeSpan.FromHours(18), TimeSpan.FromDays(1), TimeSpan.FromHours(1), 2m, 6m)
+            new TariffWindow(TimeSpan.Zero, TimeSpan.FromHours(8), TimeSpan.FromHours(1), 2m, 6m),
+            new TariffWindow(TimeSpan.FromHours(8), TimeSpan.FromHours(18), TimeSpan.FromMinutes(30), 3m, 18m),
+            new TariffWindow(TimeSpan.FromHours(18), TimeSpan.FromDays(1), TimeSpan.FromHours(1), 2m, 6m)
         ],
-        TimeSpan.FromMinutes(15), 20m,
+        TimeSpan.FromMinutes(15), // grace period
+        20m, // daily max price
         new(TimeSpan.FromHours(8), TimeSpan.FromHours(9), TimeSpan.FromHours(18), 14m));
 
     public IReadOnlyList<TariffWindow> Windows { get; }
@@ -16,8 +17,10 @@ public sealed class TariffSettings
     public decimal DailyMaximum { get; }
     public EarlyBirdSettings? EarlyBird { get; }
 
-    public TariffSettings(IEnumerable<TariffWindow> windows, TimeSpan gracePeriod,
-        decimal dailyMaximum, EarlyBirdSettings? earlyBird = null)
+    public TariffSettings(IEnumerable<TariffWindow> windows,
+                          TimeSpan gracePeriod,
+                          decimal dailyMaximum,
+                          EarlyBirdSettings? earlyBird = null)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(gracePeriod, TimeSpan.Zero);
         ArgumentOutOfRangeException.ThrowIfNegative(dailyMaximum);
