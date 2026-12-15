@@ -6,9 +6,19 @@ public sealed class StandardRateRule : IParkingRule
     {
         foreach (var segment in StaySegmenter.Split(context.Entry, context.Exit, context.Settings))
         {
-            // Every nonempty segment starts at least one increment.
-            long ticks = (segment.End - segment.Start).Ticks;
-            context = context.Charge(segment, 1 + (ticks - 1) / segment.Window.Increment.Ticks);
+            long durationTicks = (segment.End - segment.Start).Ticks;
+            long incrementTicks = segment.Window.Increment.Ticks;
+
+            // Count the full billing increments.
+            long increments = durationTicks / incrementTicks;
+
+            // Bill any leftover time as one more increment.
+            if (durationTicks % incrementTicks > 0)
+            {
+                increments++;
+            }
+
+            context = context.Charge(segment, increments);
         }
 
         return context;
