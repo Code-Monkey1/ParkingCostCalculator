@@ -4,9 +4,9 @@ using System.Text;
 
 namespace ParkingCostCalculator;
 
-public sealed class CalculationBreakdown
+public sealed class Calculation
 {
-    internal CalculationBreakdown(DateTimeOffset entry, DateTimeOffset exit, ImmutableList<BreakdownEntry> entries)
+    internal Calculation(DateTimeOffset entry, DateTimeOffset exit, ImmutableList<BreakdownEntry> entries)
     {
         Entry = entry;
         Exit = exit;

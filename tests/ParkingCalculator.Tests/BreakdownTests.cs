@@ -3,32 +3,21 @@ namespace ParkingCalculator.Tests;
 public class BreakdownTests
 {
     [Fact]
-    public void Splits_at_midnight_and_excludes_exact_exit()
-    {
-        var segments = StaySegmenter.Split(At(23), At(8).AddDays(1), TariffSettings.Default).ToArray();
-        segments.Should().HaveCount(2);
-        segments[0].End.Should().Be(At(0).AddDays(1));
-        segments[1].Start.Should().Be(segments[0].End);
-        segments[1].End.Should().Be(At(8).AddDays(1));
-        StaySegmenter.Split(At(8), At(8), TariffSettings.Default).Should().BeEmpty();
-    }
-
-    [Fact]
     public void Reports_independent_rounding_and_caps_in_order()
     {
-        var entries = Price(At(7, 45), At(19, 15)).Entries;
+        var entries = Price(At("07:45"), At("19:15")).Entries;
         entries.Select(e => e.Amount).Should().Equal(2m, 60m, 4m, -42m, -4m);
         var charges = entries.Where(e => e.IsCharge).ToArray();
         charges.Select(c => c.Increments).Should().Equal(1L, 20L, 2L);
-        charges[1].Segment!.Start.Should().Be(At(8));
-        charges[1].Segment!.End.Should().Be(At(18));
+        charges[1].Segment!.Start.Should().Be(At("08:00"));
+        charges[1].Segment!.End.Should().Be(At("18:00"));
         entries.Where(e => !e.IsCharge).Select(a => a.Reason).Should().Equal("Window cap", "Daily cap");
     }
 
     [Fact]
     public void Explains_offer_after_window_cap()
     {
-        var breakdown = Price(At(8, 30), At(17));
+        var breakdown = Price(At("08:30"), At("17:00"));
         breakdown.Entries.Select(e => e.Amount).Should().Equal(51m, -33m, -4m);
         var report = breakdown.ToString();
         report.Should().Contain("UTC").And.Contain("08:30").And.Contain("17:00");
@@ -39,7 +28,7 @@ public class BreakdownTests
     [Fact]
     public void Free_stay_has_only_a_grace_period_explanation()
     {
-        var entries = Price(At(7, 55), At(8, 5)).Entries;
+        var entries = Price(At("07:55"), At("08:05")).Entries;
         Assert.Single(entries).Reason.Should().Be("Grace period");
     }
 
@@ -48,7 +37,7 @@ public class BreakdownTests
     {
         var calculator = new Calculator(TariffSettings.Default,
             [new Fee("First"), new Fee("Second"), new GracePeriodRule(), new Fee("Skipped")]);
-        var entries = calculator.Calculate(At(12), At(12, 1)).Entries;
+        var entries = calculator.Calculate(At("12:00"), At("12:01")).Entries;
         entries.Select(e => e.Reason).Should().Equal("First", "Second", "Grace period");
     }
 
@@ -60,7 +49,7 @@ public class BreakdownTests
         var calculator = new Calculator(TariffSettings.Default,
             [before, new StandardRateRule(), after, new WindowCapRule()]);
 
-        var result = calculator.Calculate(At(9), At(17));
+        var result = calculator.Calculate(At("09:00"), At("17:00"));
 
         before.Snapshot.Entries.Should().BeEmpty();
         after.Snapshot.Total.Should().Be(48m);

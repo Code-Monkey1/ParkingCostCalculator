@@ -11,7 +11,7 @@ internal static class Program
         Console.WriteLine($"Entry Timestamp:\t{entryTimestamp}");
         Console.WriteLine($"Exit  Timestamp:\t{exitTimestamp}");
 
-        CalculationBreakdown result = calculator.Calculate(entryTimestamp, exitTimestamp);
+        Calculation result = calculator.Calculate(entryTimestamp, exitTimestamp);
         Console.WriteLine("---------------------------------------");
         Console.WriteLine(result);
         Console.WriteLine("---------------------------------------");

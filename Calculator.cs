@@ -17,12 +17,12 @@ public sealed class Calculator
         _rules = rules.ToArray();
     }
 
-    public CalculationBreakdown Calculate(long entryTimestamp, long exitTimestamp)
+    public Calculation Calculate(long entryTimestamp, long exitTimestamp)
     {
         return Calculate(DateTimeOffset.FromUnixTimeSeconds(entryTimestamp), DateTimeOffset.FromUnixTimeSeconds(exitTimestamp));
     }
 
-    public CalculationBreakdown Calculate(DateTimeOffset entry, DateTimeOffset exit)
+    public Calculation Calculate(DateTimeOffset entry, DateTimeOffset exit)
     {
         ArgumentOutOfRangeException.ThrowIfGreaterThan(entry, exit);
 
@@ -38,6 +38,6 @@ public sealed class Calculator
             }
         }
 
-        return new CalculationBreakdown(context.Entry, context.Exit, context.Entries);
+        return new Calculation(context.Entry, context.Exit, context.Entries);
     }
 }
