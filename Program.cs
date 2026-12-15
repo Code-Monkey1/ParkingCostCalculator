@@ -5,10 +5,15 @@ internal static class Program
     public static void Main(string[] args)
     {
         var calculator = new Calculator(TariffSettings.Default);
-        var entry = new DateTimeOffset(2026, 12, 25, 8, 30, 0, TimeSpan.Zero);
-        var exit = new DateTimeOffset(2026, 12, 25, 17, 0, 0, TimeSpan.Zero);
+        var entryTimestamp = new DateTimeOffset(new DateTime(2026, 12, 25, 8, 30, 0), TimeSpan.Zero).ToUniversalTime().ToUnixTimeSeconds();
+        var exitTimestamp = new DateTimeOffset(new DateTime(2026, 12, 25, 17, 0, 0), TimeSpan.Zero).ToUniversalTime().ToUnixTimeSeconds();
 
-        CalculationResult result = calculator.Calculate(entry, exit);
-        Console.WriteLine(result.Breakdown);
+        Console.WriteLine($"Entry Timestamp:\t{entryTimestamp}");
+        Console.WriteLine($"Exit  Timestamp:\t{exitTimestamp}");
+
+        var result = calculator.Calculate(entryTimestamp, exitTimestamp);
+        Console.WriteLine("---------------------------------------");
+        Console.WriteLine(result);
+        Console.WriteLine("---------------------------------------");
     }
 }

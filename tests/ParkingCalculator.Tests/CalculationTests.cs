@@ -14,7 +14,7 @@ internal static class Fixture
     public static TariffWindow Window(int start, int end) =>
         new(Hours(start), Hours(end), TimeSpan.FromMinutes(20), 1.25m, 5m);
 
-    public static CalculationResult Price(DateTimeOffset entry, DateTimeOffset exit) =>
+    public static CalculationBreakdown Price(DateTimeOffset entry, DateTimeOffset exit) =>
         new Calculator(TariffSettings.Default).Calculate(entry, exit);
 }
 
@@ -46,7 +46,7 @@ public class CalculationTests
     {
         var result = Price(At(h, m), At(endHour, endMinute).AddDays(days));
         result.Total.Should().Be(expected);
-        result.Breakdown.Entries.Sum(e => e.Amount).Should().Be(result.Total);
+        result.Entries.Sum(e => e.Amount).Should().Be(result.Total);
     }
 
     [Fact]

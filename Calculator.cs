@@ -17,7 +17,12 @@ public sealed class Calculator
         _rules = rules.ToArray();
     }
 
-    public CalculationResult Calculate(DateTimeOffset entry, DateTimeOffset exit)
+    public CalculationBreakdown Calculate(long entryTimestamp, long exitTimestamp)
+    {
+        return Calculate(DateTimeOffset.FromUnixTimeSeconds(entryTimestamp), DateTimeOffset.FromUnixTimeSeconds(exitTimestamp));
+    }
+
+    public CalculationBreakdown Calculate(DateTimeOffset entry, DateTimeOffset exit)
     {
         if (exit < entry)
         {
@@ -36,6 +41,6 @@ public sealed class Calculator
             }
         }
 
-        return new CalculationResult(new CalculationBreakdown(context.Entry, context.Exit, context.Entries));
+        return new CalculationBreakdown(context.Entry, context.Exit, context.Entries);
     }
 }

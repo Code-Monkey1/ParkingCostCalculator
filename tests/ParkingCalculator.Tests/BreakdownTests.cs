@@ -16,7 +16,7 @@ public class BreakdownTests
     [Fact]
     public void Reports_independent_rounding_and_caps_in_order()
     {
-        var entries = Price(At(7, 45), At(19, 15)).Breakdown.Entries;
+        var entries = Price(At(7, 45), At(19, 15)).Entries;
         entries.Select(e => e.Amount).Should().Equal(2m, 60m, 4m, -42m, -4m);
         var charges = entries.Where(e => e.IsCharge).ToArray();
         charges.Select(c => c.Increments).Should().Equal(1L, 20L, 2L);
@@ -28,7 +28,7 @@ public class BreakdownTests
     [Fact]
     public void Explains_offer_after_window_cap()
     {
-        var breakdown = Price(At(8, 30), At(17)).Breakdown;
+        var breakdown = Price(At(8, 30), At(17));
         breakdown.Entries.Select(e => e.Amount).Should().Equal(51m, -33m, -4m);
         var report = breakdown.ToString();
         report.Should().Contain("UTC").And.Contain("08:30").And.Contain("17:00");
@@ -39,7 +39,7 @@ public class BreakdownTests
     [Fact]
     public void Free_stay_has_only_a_grace_period_explanation()
     {
-        var entries = Price(At(7, 55), At(8, 5)).Breakdown.Entries;
+        var entries = Price(At(7, 55), At(8, 5)).Entries;
         Assert.Single(entries).Reason.Should().Be("Grace period");
     }
 
@@ -48,7 +48,7 @@ public class BreakdownTests
     {
         var calculator = new Calculator(TariffSettings.Default,
             [new Fee("First"), new Fee("Second"), new GracePeriodRule(), new Fee("Skipped")]);
-        var entries = calculator.Calculate(At(12), At(12, 1)).Breakdown.Entries;
+        var entries = calculator.Calculate(At(12), At(12, 1)).Entries;
         entries.Select(e => e.Reason).Should().Equal("First", "Second", "Grace period");
     }
 
